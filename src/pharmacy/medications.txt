@@ -1,0 +1,9 @@
+# TYPE|ID|Name|Ingredient|AllergenTags|Indications|Stock|Price|ReorderLevel|DosesPerDay|Extra1|Extra2
+TABLET|M001|Paracetamol 500mg|paracetamol|acetaminophen|fever;pain;headache|120|0.30|30|4|500.0|2
+TABLET|M002|Amoxicillin 500mg|amoxicillin|penicillin;beta-lactam|infection;bacterial;sore throat|60|0.80|20|3|500.0|1
+TABLET|M003|Ibuprofen 400mg|ibuprofen|nsaid;aspirin|pain;inflammation;fever;headache|8|0.50|25|3|400.0|1
+LIQUID|M004|Paracetamol Syrup|paracetamol|acetaminophen|fever;pain|15|5.50|10|4|15.0|24.0
+LIQUID|M005|Cetirizine Syrup|cetirizine|antihistamine|allergy;rhinitis;itch|20|7.00|8|1|0.2|1.0
+INJECTABLE|M006|Ceftriaxone Injection|ceftriaxone|cephalosporin;beta-lactam;penicillin|infection;bacterial;pneumonia|12|12.00|10|1|50.0|2000.0
+INJECTABLE|M007|Diclofenac Injection|diclofenac|nsaid|pain;inflammation|5|4.50|6|1|1.0|75.0
+TABLET|M008|Loratadine 10mg|loratadine|antihistamine|allergy;rhinitis;itch|40|0.60|15|1|10.0|1
