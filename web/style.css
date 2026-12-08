@@ -1,0 +1,427 @@
+/* =========================================================================
+ * style.css — every visual rule for MediCare Rx (no inline styles anywhere)
+ * =========================================================================
+ * MAP OF THIS FILE (find each block by its banner comment)
+ *   1. THEME VARIABLES .. colours, fonts — change the app's look here
+ *   2. LOGIN / SIGN-UP .. the three pre-login screens (blue gradient page)
+ *   3. BUTTONS .......... .btn variants: primary / danger / ghost / wide
+ *   4. TOP BAR .......... brand, nav buttons, user badge
+ *   5. LAYOUT ........... page container, card grid (stats + tables)
+ *   6. TABLES ........... the data tables used by every view
+ *   7. TAGS / BADGES .... small coloured pills (stock, ALLOWED/BLOCKED, …)
+ *   8. FORMS ............ inputs, selects, textareas + layout grids
+ *   9. ALERTS ........... success / warning / error boxes
+ *  10. CHART & AI ....... patient chart rows, the dark AI output block
+ *  11. PENDING & STAFF .. dashboard pending card, staff account rows
+ *  12. TOASTS ........... bottom-right pop-up notifications
+ *
+ * The [hidden] rule at the top is load-bearing: some elements (e.g. the
+ * login screen) set display:flex here, which would otherwise override the
+ * browser's default display:none for the hidden attribute.
+ * ========================================================================= */
+
+/* ---- 1. THEME VARIABLES — the design tokens ----
+ * Change these to re-skin the whole app. */
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --warn: #d97706;
+  --warn-bg: #fffbeb;
+  --ok: #16a34a;
+  --ok-bg: #f0fdf4;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* .login-screen's display:flex must not revive hidden elements */
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+h1, h2, h3 { margin: 0 0 .3em; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.mono { font-family: var(--mono); }
+
+/* ---- 2. LOGIN / SIGN-UP SCREENS ----
+ * Full-page blue gradient with a centered white card. Reused by the
+ * sign-in, sign-up and success screens (class login-screen). */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+  padding: 20px;
+}
+.login-card {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, .35);
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+}
+.login-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.login-logo h1 { font-size: 22px; margin: 0; }
+.login-logo p { margin: 0; }
+.login-card h2 { font-size: 17px; margin-top: 10px; }
+.login-card label { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+.login-card input[type="text"] {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.login-card input[type="text"]:focus { outline: none; border-color: var(--primary); }
+.login-card select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  background: #fff;
+  margin-top: 4px;
+}
+.login-card select:focus { outline: none; border-color: var(--primary); }
+
+/* ---- 2b. SIGN-UP SUCCESS SCREEN ----
+ * Centered card: check icon, generated-id box, redirect button. */
+.success-card { text-align: center; }
+.success-icon { font-size: 44px; margin-bottom: 6px; }
+.staff-id-box {
+  background: #eff6ff;
+  border: 1.5px dashed #93c5fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.staff-id-box strong { font-size: 26px; color: var(--primary-dark); letter-spacing: .05em; }
+.success-card .btn.wide { margin-top: 14px; }
+
+.login-accounts { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+.login-accounts p { margin: 0 0 2px; }
+.chip {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+}
+.chip:hover { border-color: var(--primary); background: #eff6ff; }
+.chip-sub { color: var(--muted); font-size: 12px; }
+.server-status { margin-top: 16px; text-align: center; }
+.server-status.live { color: var(--ok); }
+.server-status.local { color: var(--warn); }
+
+.field-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #fecaca;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ---- 3. BUTTONS ----
+ * .btn base + colour variants. .wide spans the card, .small fits
+ * table rows. */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 9px 16px;
+  cursor: pointer;
+  background: #e2e8f0;
+  color: var(--ink);
+}
+.btn:hover { filter: brightness(.97); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-dark); filter: none; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+.btn.small { padding: 5px 11px; font-size: 13px; }
+.btn.wide { width: 100%; margin-top: 16px; }
+
+/* ---- 4. TOP BAR ----
+ * Sticky nav: brand, view buttons (.nav-btn, .active = current view)
+ * and the signed-in user badge. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 22px;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.brand { font-weight: 800; font-size: 16.5px; color: var(--primary); }
+.nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.nav-btn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.nav-btn:hover { background: var(--bg); color: var(--ink); }
+.nav-btn.active { background: #eff6ff; color: var(--primary); }
+.nav-btn[hidden] { display: none; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.user-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #eff6ff;
+  color: var(--primary-dark);
+  border: 1px solid #bfdbfe;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---- 5. LAYOUT ----
+ * .card = the white rounded panel used everywhere; .grid arranges
+ * cards responsively (grid-4: 3 stats + pending card on one row). */
+#main { padding: 24px; max-width: 1180px; margin: 0 auto; }
+.page-head { margin-bottom: 18px; }
+.page-head h2 { font-size: 21px; }
+.page-head p { margin: 2px 0 0; }
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin-bottom: 22px;
+}
+.grid-wide { grid-template-columns: 1.15fr .85fr; }
+@media (max-width: 900px) { .grid-wide { grid-template-columns: 1fr; } }
+/* ---- 5b. DASHBOARD STAT ROW ----
+ * 3 stat cards + the pending-prescriptions card share one 4-column
+ * grid (2 columns on medium screens, 1 on phones). */
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid-4 { grid-template-columns: 1fr; } }
+
+/* ---- 11b. PENDING PRESCRIPTIONS CARD ----
+ * Stat header (same design as the 3 stats) with the item list below. */
+.pending-card { overflow: hidden; }
+.pending-card .stat-card { padding: 0; border: none; }
+.pending-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.pending-info { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.stat-card { display: flex; align-items: center; gap: 14px; }
+.stat-icon {
+  width: 46px; height: 46px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px;
+  background: #eff6ff;
+}
+.stat-card h3 { font-size: 24px; margin: 0; font-family: var(--mono); }
+.stat-card p { margin: 0; color: var(--muted); font-size: 12.5px; }
+.stat-icon.tone-red { background: var(--danger-bg); }
+.stat-icon.tone-amber { background: var(--warn-bg); }
+.stat-icon.tone-green { background: var(--ok-bg); }
+.stat-icon.tone-blue { background: #eff6ff; }
+
+/* ---- 6. TABLES ----
+ * .data tables: uppercase small headers, zebra-less rows,
+ * .clickable rows open the patient chart. */
+.table-wrap { overflow-x: auto; }
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+table.data th {
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  border-bottom: 1.5px solid var(--line);
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+table.data td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 10px;
+  vertical-align: top;
+}
+table.data tr:last-child td { border-bottom: none; }
+table.data tr.clickable { cursor: pointer; }
+table.data tr.clickable:hover td { background: #f8fafc; }
+
+/* ---- 7. TAGS / BADGES ----
+ * Coloured pills: stock status, medication type, ALLOWED/BLOCKED.
+ * .redacted-text styles the [REDACTED] marker. */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 2px 7px;
+  margin: 1px 3px 1px 0;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag.red { background: var(--danger-bg); color: var(--danger); }
+.tag.amber { background: var(--warn-bg); color: var(--warn); }
+.tag.green { background: var(--ok-bg); color: var(--ok); }
+.tag.blue { background: #eff6ff; color: var(--primary-dark); }
+.tag.redact { font-family: var(--mono); font-size: 10.5px; }
+.redacted-text {
+  font-family: var(--mono);
+  color: var(--muted);
+  background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 6px, #f1f5f9 6px, #f1f5f9 12px);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* ---- 8. FORMS ----
+ * Label + input stacks (.form-grid), two-column rows (.form-row),
+ * hint text under inputs. */
+.form-grid { display: grid; gap: 14px; }
+label.form-label { font-weight: 600; font-size: 13px; display: block; margin-bottom: 5px; }
+.form-grid input, .form-grid select, .form-grid textarea {
+  width: 100%;
+  font: inherit;
+  padding: 9px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.form-grid textarea { resize: vertical; min-height: 74px; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+.form-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ---- 9. ALERTS ----
+ * .alert boxes: .ok green, .warn amber, .error red. The .mono variant
+ * preserves formatting for engine messages (allergy alerts etc.). */
+.alert {
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  margin: 12px 0;
+  border: 1px solid;
+}
+.alert.error { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); font-weight: 600; }
+.alert.warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
+.alert.ok { background: var(--ok-bg); border-color: #bbf7d0; color: #166534; }
+.alert.mono { font-family: var(--mono); font-weight: 400; white-space: pre-wrap; }
+
+/* ---- 10a. PATIENT CHART ----
+ * dt/dd rows: label left, value right. */
+.chart-rows { display: grid; gap: 0; }
+.chart-row { display: grid; grid-template-columns: 170px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.chart-row:last-child { border-bottom: none; }
+.chart-row dt { font-weight: 700; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.chart-row dd { margin: 0; }
+
+/* ---- 10b. AI PLAN OUTPUT ----
+ * Dark terminal-style block that displays the generated plan text. */
+.ai-output {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 18px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.ai-copy-row { display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end; }
+
+/* ---- 11a. AUDIT LOG ----
+ * Monospace action column for log rows. */
+.audit-action { font-family: var(--mono); font-size: 12.5px; }
+
+/* ---- 12. TOASTS ----
+ * Bottom-right pop-up notifications; app.js fades and removes them. */
+.toast-host {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 100;
+}
+.toast {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(2, 6, 23, .4);
+  animation: toast-in .25s ease;
+  max-width: 380px;
+}
+.toast.error { background: var(--danger); }
+.toast.success { background: #15803d; }
+.toast.warn { background: var(--warn); }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.empty-note { color: var(--muted); font-size: 13.5px; padding: 14px 0; }
+.spacer { height: 8px; }
+.actions-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---- 11c. STAFF ACCOUNTS TABLE ----
+ * The signed-in account's row gets a blue tint. */
+table.data tr.current-staff td { background: #eff6ff; }
