@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- =========================================================================
+  index.html — the app's static skeleton
+  ===========================================================================
+  Structure (everything visible is either here or built by app.js):
+    1. #login-screen ..... sign-in card: staff id box, one-click demo chips,
+                           link to sign-up
+    2. #signup-screen .... create-account form (name + role)
+    3. #signup-success ... "Account created" card with the generated staff id
+    4. #app .............. the main shell, hidden until signed in:
+                           top bar (brand, nav buttons, user badge),
+                           #main (each view renders its HTML here),
+                           #toast-host (pop-up notifications)
+  Only ONE of the three top-level screens is visible at a time; app.js
+  toggles them with the [hidden] attribute (style.css enforces it).
+
+  Scripts (order matters — engine.js defines the classes API uses):
+    engine.js ... data engine: business logic port + databases + API client
+    app.js ..... all screens and interactions
+=========================================================================== -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare Rx — Prescription &amp; Care Plan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 1. LOGIN SCREEN (default view) ============ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="7" width="20" height="14" rx="3" fill="#2563eb"/>
+        <rect x="16" y="3" width="4" height="8" rx="1" fill="#1e40af"/>
+        <rect x="10" y="10.5" width="4" height="7" fill="#fff"/>
+        <rect x="8.5" y="12" width="7" height="4" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>MediCare&nbsp;Rx</h1>
+        <p class="muted">Prescription &amp; Care Plan System</p>
+      </div>
+    </div>
+
+    <h2>Staff sign-in</h2>
+    <p class="muted small">Zero-trust access: every chart view is redacted to your role
+      and written to the security audit log.</p>
+
+    <label for="login-id">Staff ID</label>
+    <input id="login-id" type="text" placeholder="e.g. S-001" autocomplete="off" spellcheck="false">
+    <div id="login-error" class="field-error" hidden></div>
+
+    <button id="login-btn" class="btn primary wide">Sign in</button>
+    <button id="goto-signup" class="btn ghost wide">Create a new staff account</button>
+
+    <div class="login-accounts">
+      <p class="muted small">Demo accounts (one click):</p>
+      <button class="chip" data-staff="S-001">
+        <span class="chip-icon">🩺</span>
+        <span><strong>Dr Chen</strong></span>
+      </button>
+      <button class="chip" data-staff="S-002">
+        <span class="chip-icon">💉</span>
+        <span><strong>Nurse Shira</strong></span>
+      </button>
+      <button class="chip" data-staff="S-003">
+        <span class="chip-icon">💳</span>
+        <span><strong>Ms Okafor</strong></span>
+      </button>
+    </div>
+    <p id="server-status" class="muted small server-status">Backend: checking…</p>
+  </div>
+</div>
+
+<!-- ============ 2. SIGN-UP SCREEN (hidden until requested) ============ -->
+<div id="signup-screen" class="login-screen" hidden>
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="7" width="20" height="14" rx="3" fill="#2563eb"/>
+        <rect x="16" y="3" width="4" height="8" rx="1" fill="#1e40af"/>
+        <rect x="10" y="10.5" width="4" height="7" fill="#fff"/>
+        <rect x="8.5" y="12" width="7" height="4" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>MediCare&nbsp;Rx</h1>
+        <p class="muted">Prescription &amp; Care Plan System</p>
+      </div>
+    </div>
+
+    <h2>Create staff account</h2>
+    <p class="muted small">New accounts are assigned the next available staff ID
+      automatically and follow the same clearance rules as demo accounts.</p>
+
+    <label for="signup-name">Full name</label>
+    <input id="signup-name" type="text" placeholder="e.g. Dr Chen Ming Ee" autocomplete="off" spellcheck="false">
+
+    <label for="signup-role">Role</label>
+    <select id="signup-role">
+      <option value="" selected disabled>Select a role…</option>
+      <option value="doctor">Doctor</option>
+      <option value="nurse">Nurse</option>
+      <option value="billing">Billing</option>
+    </select>
+    <div id="signup-error" class="field-error" hidden></div>
+
+    <button id="signup-btn" class="btn primary wide">Sign up</button>
+    <button id="signup-back" class="btn ghost wide">← Back to sign in</button>
+  </div>
+</div>
+
+<!-- ============ 3. SIGN-UP SUCCESS SCREEN (hidden until created) ============ -->
+<div id="signup-success" class="login-screen" hidden>
+  <div class="login-card success-card">
+    <div class="success-icon">✅</div>
+    <h2>Account created</h2>
+    <p class="muted small">Your staff ID has been generated. Use it to sign in.</p>
+    <div class="staff-id-box">
+      <span class="muted small">Your staff ID</span>
+      <strong id="new-staff-id" class="mono"></strong>
+    </div>
+    <p id="new-staff-detail" class="muted small"></p>
+    <button id="success-back" class="btn primary wide">Back to sign in</button>
+  </div>
+</div>
+
+<!-- ============ 4. MAIN APP SHELL (hidden until signed in) ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="7" width="20" height="14" rx="3" fill="#2563eb"/>
+        <rect x="16" y="3" width="4" height="8" rx="1" fill="#1e40af"/>
+        <rect x="10" y="10.5" width="4" height="7" fill="#fff"/>
+        <rect x="8.5" y="12" width="7" height="4" fill="#fff"/>
+      </svg>
+      <span class="brand">MediCare Rx</span>
+    </div>
+    <nav id="nav" class="nav">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="patients">Patients</button>
+      <button class="nav-btn" data-view="prescribe">Prescribe</button>
+      <button class="nav-btn" data-view="inventory">Inventory</button>
+      <button class="nav-btn" data-view="ai-plan" id="nav-ai">AI Care Plan</button>
+      <button class="nav-btn" data-view="staff">Staff</button>
+      <button class="nav-btn" data-view="audit">Audit Log</button>
+    </nav>
+    <div class="topbar-right">
+      <span id="user-badge" class="user-badge"></span>
+      <button id="logout-btn" class="btn ghost small">Sign out</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div id="toast-host" class="toast-host"></div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
