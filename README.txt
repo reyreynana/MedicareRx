@@ -1,9 +1,11 @@
 # Medicare Rx
 A web app built for healthcare workers to perform medication prescription and generate care plan for patients.
 
-***HOW TO RUN***
-1. Double click on run-server.bat to start the software live. 
-2. Go to https://super-cobbler-67b107.netlify.app/ to run on local engine. 
-
 **IMPORTANT**
-Make sure the terminal is open when the app is running. 
+Make sure Java JDK 11 or newer version is installed on your device and on PATH. 
+Make sure the terminal is open whilst the app is running. 
+
+***HOW TO RUN***
+1. Double click on run-server.bat to start the software. 
+
+
