@@ -242,7 +242,8 @@ public class VaultServer {
         http.createContext("/", server::handleStatic);    // everything else: files
 
         // Hand-rolled worker pool: one shared task queue (plain Object[] +
-        // counter) and 8 Threads pulling from it — no java.util concurrency.
+        // counter) and 8 Threads pulling from it — no ExecutorService; the only
+// java.util.concurrent type is the Executor interface HttpServer requires.
         TaskQueue tasks = new TaskQueue();
         Thread[] workers = new Thread[8];                  // plain array of workers
         for (int i = 0; i < workers.length; i++) {
